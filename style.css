@@ -1,0 +1,80 @@
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; font-family: monospace; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #10141a; color: #f7fafc; }
+.screen { position: fixed; inset: 0; display: none; flex-direction: column; padding: 10px; z-index: 50; background: #141923; overflow-y: auto; }
+.screen.active { display: flex; }
+.header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2d3748; padding-bottom: 6px; margin-bottom: 8px; gap: 6px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tab-btn { background: #2d3748; color: #fff; border: 2px solid #4a5568; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 11px; }
+.tab-btn.active { background: #3182ce; border-color: #90cdf4; }
+.play-btn { background: #38a169; color: #fff; border: 2px solid #9ae6b4; padding: 6px 16px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+.lobby-body { display: flex; gap: 10px; flex: 1; min-height: 0; }
+.hero-list { width: 44%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; overflow-y: auto; padding-right: 4px; }
+.hero-card { background: #1a202c; border: 2px solid #4a5568; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.hero-card.selected { border-color: #ecc94b; background: #2c3545; }
+.hero-role { font-size: 10px; color: #90cdf4; margin-top: 2px; }
+.info-panel { flex: 1; background: #1a202c; border: 2px solid #4a5568; border-radius: 8px; padding: 8px; overflow-y: auto; }
+.skill-row { background: #242c3a; padding: 5px 8px; border-radius: 6px; margin-bottom: 5px; border-left: 3px solid #63b3ed; font-size: 11px; }
+.skill-title { font-weight: bold; color: #fbd38d; margin-bottom: 2px; }
+.build-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; margin-bottom: 8px; }
+.rune-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.slot-box { min-height: 42px; background: #141923; border: 2px dashed #4a5568; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; text-align: center; padding: 3px; }
+.slot-box.filled { border-style: solid; border-color: #ecc94b; background: #2d3748; }
+.catalog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.item-card { background: #242c3a; border: 1px solid #4a5568; border-radius: 6px; padding: 6px; font-size: 11px; }
+.item-card.active { border-color: #48bb78; background: #22382b; }
+.map-card { background: #1a202c; border: 2px solid #4a5568; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+.map-card.selected { border-color: #ecc94b; background: #283142; }
+#game-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; image-rendering: pixelated; }
+
+/* Компактный верхний HUD в стиле MLBB / Wild Rift (не перекрывает центр обзора) */
+#hud-top {
+  position: fixed;
+  top: 4px;
+  left: 146px;
+  right: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+  z-index: 10;
+  gap: 4px;
+}
+.hud-box {
+  background: rgba(16, 20, 26, 0.72);
+  border: 1px solid rgba(74, 85, 104, 0.85);
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 10px;
+  line-height: 1.2;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 48%;
+}
+#hud-score { font-size: 10px; font-weight: bold; white-space: nowrap; }
+#hud-lord-status { font-size: 10px; }
+#player-hp-bar { height: 7px !important; width: 90px !important; }
+#player-hp-text { font-size: 9px !important; }
+.btn-mini { background: #d69e2e; color: #1a202c; border: 1px solid #fefcbf; padding: 2px 5px; border-radius: 4px; font-weight: bold; font-size: 10px; }
+
+#cancel-aim-zone { position: fixed; top: 44px; right: 16px; padding: 7px 14px; background: rgba(229, 62, 62, 0.85); border: 2px solid #feb2b2; border-radius: 8px; font-weight: bold; font-size: 11px; display: none; z-index: 30; }
+#joy-zone { position: fixed; left: 16px; bottom: 16px; width: 125px; height: 125px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.2); z-index: 20; touch-action: none; }
+#joy-knob { position: absolute; left: 42px; top: 42px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.45); pointer-events: none; }
+
+/* Кнопки умений: УЛЬТА на своём месте, АТАКА и 1Н-4Н сдвинуты левее */
+#skills-wrap { position: fixed; right: 14px; bottom: 14px; width: 270px; height: 205px; z-index: 20; pointer-events: none; }
+.s-btn { position: absolute; border-radius: 50%; border: 2px solid #cbd5e0; background: rgba(20, 26, 36, 0.88); color: #fff; font-weight: bold; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: auto; touch-action: none; font-size: 11px; text-align: center; }
+#btn-atk { right: 38px; bottom: 4px; width: 70px; height: 70px; border-color: #f56565; font-size: 12px; }
+#btn-s1  { right: 118px; bottom: 8px; width: 50px; height: 50px; border-color: #63b3ed; }
+#btn-s2  { right: 106px; bottom: 68px; width: 50px; height: 50px; border-color: #63b3ed; }
+#btn-s3  { right: 50px; bottom: 88px; width: 50px; height: 50px; border-color: #63b3ed; }
+#btn-s4  { right: 166px; bottom: 46px; width: 46px; height: 46px; border-color: #b794f4; display: none; }
+#btn-ult { right: 6px; bottom: 146px; width: 54px; height: 54px; border-color: #ecc94b; }
+
+.cd-mask { position: absolute; inset: 0; border-radius: 50%; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; font-size: 12px; color: #fbd38d; }
+#shop-modal { position: fixed; inset: 14px; background: rgba(18, 23, 33, 0.96); border: 2px solid #ecc94b; border-radius: 10px; z-index: 40; display: none; flex-direction: column; padding: 10px; }
+#shop-modal.open { display: flex; }
+#rotate-lock { display: none; position: fixed; inset: 0; background: #10141a; z-index: 200; align-items: center; justify-content: center; text-align: center; padding: 20px; font-size: 18px; }
+@media (orientation: portrait) { #rotate-lock { display: flex; } }

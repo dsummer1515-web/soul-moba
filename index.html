@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Soul Arena 5v5</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="rotate-lock">Поверни телефон горизонтально (альбомный режим)</div>
+
+  <div id="lobby-screen" class="screen active">
+    <div class="header-bar">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchLobbyTab('heroes')">Герои (40)</button>
+        <button class="tab-btn" onclick="switchLobbyTab('maps')">Карта (3)</button>
+        <button class="tab-btn" onclick="switchLobbyTab('build')">Сборка (8)</button>
+        <button class="tab-btn" onclick="switchLobbyTab('runes')">Модули (3)</button>
+      </div>
+      <button class="play-btn" onclick="startMatch()">В БОЙ 5x5</button>
+    </div>
+
+    <div id="tab-heroes" class="lobby-body">
+      <div class="hero-list" id="hero-list"></div>
+      <div class="info-panel" id="hero-details"></div>
+    </div>
+
+    <div id="tab-maps" class="lobby-body" style="display:none; flex-direction:column; overflow-y:auto;"></div>
+
+    <div id="tab-build" class="lobby-body" style="display:none; flex-direction:column;">
+      <div style="margin-bottom:6px; font-size:12px; color:#fbd38d;">Сборка на 8 слотов из 100 предметов:</div>
+      <div class="build-slots" id="lobby-build-slots"></div>
+      <div class="catalog-grid" id="lobby-item-catalog" style="overflow-y:auto;"></div>
+    </div>
+    <div id="tab-runes" class="lobby-body" style="display:none; flex-direction:column;">
+      <div id="rune-class-hint" style="margin-bottom:6px; font-size:12px; color:#90cdf4;"></div>
+      <div class="rune-slots" id="lobby-rune-slots"></div>
+      <div id="rune-summary" style="margin-bottom:8px; font-size:12px; color:#68d391;"></div>
+      <div class="catalog-grid" id="lobby-rune-catalog" style="overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <canvas id="game-canvas"></canvas>
+  <div id="cancel-aim-zone">ОТМЕНА НАВЫКА</div>
+
+  <div id="hud-top">
+    <div style="display:flex; flex-direction:column; gap:4px; pointer-events:auto;">
+      <div class="hud-box" id="hud-score">Синие 0 : 0 Красные | 00:00 | K/D/A: 0/0/0</div>
+      <div class="hud-box" style="padding:3px 8px; gap:6px;">
+        <span id="hud-lvl" style="color:#68d391; font-weight:bold;">LVL 1</span>
+        <div style="width:120px; height:14px; background:#11161d; border:1px solid #4a5568; position:relative; border-radius:3px; overflow:hidden;">
+          <div id="player-hp-fill" style="height:100%; width:100%; background:#38a169;"></div>
+          <div id="player-hp-text" style="position:absolute; inset:0; font-size:10px; display:flex; align-items:center; justify-content:center; font-weight:bold;">4600 / 4600</div>
+        </div>
+        <span id="hud-lord-status" style="font-size:10px; color:#d6bcfa;">Лорд: 300с</span>
+      </div>
+    </div>
+
+    <div class="hud-box" style="flex-wrap:wrap; justify-content:flex-end;">
+      <span id="hud-gold" style="color:#ecc94b; font-weight:bold;">500g</span>
+      <button class="btn-mini" id="quick-buy-btn" onclick="quickBuy()">Купить</button>
+      <button class="btn-mini" onclick="toggleShop()">Магазин</button>
+      <button class="btn-mini" style="background:#9f7aea; color:#fff;" onclick="toggleStatsModal()">Статы</button>
+      <button class="btn-mini" style="background:#63b3ed;" onclick="sendPlayerInput({type:'recall'})">База</button>
+    </div>
+  </div>
+
+  <div id="joy-zone"><div id="joy-knob"></div></div>
+  <div id="skills-wrap">
+    <div class="s-btn" id="btn-s1">1Н<div class="cd-mask" id="cd-0"></div></div>
+    <div class="s-btn" id="btn-s2">2Н<div class="cd-mask" id="cd-1"></div></div>
+    <div class="s-btn" id="btn-s3">3Н<div class="cd-mask" id="cd-2"></div></div>
+    <div class="s-btn" id="btn-s4">4Н<div class="cd-mask" id="cd-3"></div></div>
+    <div class="s-btn" id="btn-ult">УЛЬТА<div class="cd-mask" id="cd-ult"></div></div>
+    <div class="s-btn" id="btn-atk">АТАКА</div>
+  </div>
+
+  <div id="shop-modal">
+    <div class="header-bar">
+      <span id="shop-gold-label">Магазин (8 слотов без ограничений)</span>
+      <button class="btn-mini" style="background:#f56565; color:#fff;" onclick="toggleShop()">Закрыть</button>
+    </div>
+    <div class="build-slots" id="ingame-slots"></div>
+    <div class="catalog-grid" id="ingame-catalog" style="overflow-y:auto; flex:1;"></div>
+  </div>
+
+  <div id="stats-modal" style="position:fixed; inset:20px; background:rgba(16,20,28,0.96); border:2px solid #9f7aea; border-radius:10px; z-index:45; display:none; flex-direction:column; padding:12px;">
+    <div class="header-bar">
+      <span style="color:#d6bcfa; font-weight:bold;">Характеристики героя и Таблица K/D/A</span>
+      <button class="btn-mini" style="background:#f56565; color:#fff;" onclick="toggleStatsModal()">Закрыть</button>
+    </div>
+    <div id="stats-content" style="font-size:12px; line-height:1.6; overflow-y:auto;"></div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="data.js"></script>
+  <script src="sprites.js"></script>
+  <script src="art_plus.js"></script>
+  <script src="engine.js"></script>
+  <script src="main.js"></script>
+  <script src="fog_anim.js"></script>
+  <script src="mp_lobby.js"></script>
+  <script src="pro_bots.js"></script>
+  <script src="profile_history.js"></script>
+  <script src="joy_dashes.js"></script>
+  <script src="skill_icons.js"></script>
+  <script src="tower_vision.js"></script>
+</body>
+</html>
